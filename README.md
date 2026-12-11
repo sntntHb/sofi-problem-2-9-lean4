@@ -1,4 +1,5 @@
 # Disproof of Problem 2.9 from Sofi (2012) on Ranges of Vector Measures
+[![unsolved-science PR #4914](https://img.shields.io/badge/unsolved--science-PR%20%234914-blue)](https://github.com/Okidoki9903/unsolved-science/pull/4914)
 
 Standalone, first-principles **Lean 4 (`v4.36.0`, `Init`-only, zero external imports)** formalization and Python verification of the negative resolution of **Problem 2.9** from M. A. Sofi, *On some open problems involving range of vector measures*, *Filomat* **26**:5, 2012, pp. 1037–1044 (p. 1041; `FORM-21205`).
 
