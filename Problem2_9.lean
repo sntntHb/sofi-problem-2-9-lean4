@@ -1346,7 +1346,10 @@ theorem cbrt_cube (x : NNReal) : cbrt x * cbrt x * cbrt x = x := by
         -- Commute the middle terms to match LHS
         have swap1 : y * eps * y + (y * eps * y + (eps * eps * y + (y * y * eps + (y * eps * eps + (y * eps * eps + eps * eps * eps))))) =
             y * y * eps + (y * eps * y + (y * eps * y + (y * eps * eps + (y * eps * eps + (eps * eps * y + eps * eps * eps))))) := by
-          ac_rfl
+          have hlc : ∀ p q r : NNReal, p + (q + r) = q + (p + r) := fun p q r => by rw [← add_assoc, add_comm p q, add_assoc]
+          rw [hlc (eps * eps * y) (y * y * eps), hlc (y * eps * y) (y * y * eps), hlc (y * eps * y) (y * y * eps)]
+          congr 3
+          rw [hlc (eps * eps * y) (y * eps * eps), hlc (eps * eps * y) (y * eps * eps)]
         rw [swap1]
       rw [h2]
       apply add_le_add (le_refl _)
@@ -1660,6 +1663,21 @@ theorem sq_add_sq_ge_two_mul (a b : NNReal) : 2 * (a * b) ≤ a * a + b * b := b
 
 -- 3*a*c^2 ≤ a^3 + 2*c^3 (since a^3 + 2*c^3 - 3*a*c^2 = (a-c)^2*(a+2*c) ≥ 0)
 theorem young3_poly (a c : NNReal) : 3 * (a * c * c) ≤ a * a * a + 2 * (c * c * c) := by
+  have hcube_gen : ∀ u v : NNReal, (u + v) * (u + v) * (u + v) =
+      u * u * u + 3 * (u * u * v) + 3 * (u * v * v) + v * v * v := fun u v => by
+    have hsq : (u + v) * (u + v) = u * u + 2 * (u * v) + v * v := by
+      rw [left_distrib, right_distrib, right_distrib, two_eq_one_add_one, right_distrib, one_mul, mul_comm v u]
+      ac_rfl
+    have h3 : (3 : NNReal) = 1 + 2 := ofNat_add 1 2
+    rw [hsq, left_distrib, right_distrib, right_distrib, right_distrib, right_distrib]
+    have e1 : 2 * (u * v) * u = 2 * (u * u * v) := by ac_rfl
+    have e2 : 2 * (u * v) * v = 2 * (u * v * v) := by ac_rfl
+    have e3 : v * v * u = u * v * v := by ac_rfl
+    rw [e1, e2, e3, h3, right_distrib 1 2 (u * u * v), right_distrib 1 2 (u * v * v), one_mul, one_mul]
+    simp only [add_assoc]
+    congr 1
+    rw [← add_assoc (u * v * v) (u * u * v), add_comm (u * v * v) (u * u * v), add_assoc (u * u * v) (u * v * v)]
+    rw [← add_assoc (2 * (u * u * v)) (u * u * v), add_comm (2 * (u * u * v)) (u * u * v), add_assoc (u * u * v) (2 * (u * u * v))]
   cases le_total a c with
   | inl hac =>
     have hd := add_sub_cancel_of_le hac
@@ -1673,35 +1691,20 @@ theorem young3_poly (a c : NNReal) : 3 * (a * c * c) ≤ a * a * a + 2 * (c * c 
       rw [e1]; ac_rfl
     have hR : a * a * a + 2 * ((a + d) * (a + d) * (a + d)) =
         (3 * (a * a * a) + 6 * (a * a * d) + 3 * (a * d * d)) + (3 * (a * d * d) + 2 * (d * d * d)) := by
-      have h2 : (2 : NNReal) = 1 + 1 := two_eq_one_add_one
-      have h3 : (3 : NNReal) = 1 + 1 + 1 := three_eq
-      have h6 : (6 : NNReal) = 1 + 1 + 1 + 1 + 1 + 1 := by
-        have e1 : (6 : NNReal) = 3 + 3 := ofNat_add 3 3
-        rw [e1, three_eq]; ac_rfl
-      have hcube : (a + d) * (a + d) * (a + d) =
-          a * a * a + (a * a * d + a * a * d + a * a * d) + (a * d * d + a * d * d + a * d * d) + d * d * d := by
-        rw [left_distrib (a + d) a d, right_distrib a d a, right_distrib a d d,
-          right_distrib (a * a + d * a) (a * d + d * d) (a + d),
-          left_distrib (a * a + d * a) a d, left_distrib (a * d + d * d) a d,
-          right_distrib (a * a) (d * a) a, right_distrib (a * a) (d * a) d,
-          right_distrib (a * d) (d * d) a, right_distrib (a * d) (d * d) d]
-        have m1 : d * a * a = a * a * d := by ac_rfl
-        have m2 : d * a * d = a * d * d := by ac_rfl
-        have m3 : a * d * a = a * a * d := by ac_rfl
-        have m4 : d * d * a = a * d * d := by ac_rfl
-        rw [m1, m2, m3, m4]; ac_rfl
-      rw [hcube, h2, h3, h6]
-      simp only [right_distrib, left_distrib, one_mul]
-      ac_rfl
+      have h3 : (3 : NNReal) = 1 + 2 := ofNat_add 1 2
+      have h6m : (2 : NNReal) * 3 = 6 := (ofNat_mul 2 3).symm
+      have h6a : (6 : NNReal) = 3 + 3 := ofNat_add 3 3
+      have e3a : 3 * (a * a * a) = a * a * a + 2 * (a * a * a) := by rw [h3, right_distrib, one_mul]
+      have e6d : 6 * (a * d * d) = 3 * (a * d * d) + 3 * (a * d * d) := by rw [h6a, right_distrib]
+      rw [hcube_gen a d, left_distrib, left_distrib, left_distrib,
+          ← mul_assoc 2 3 (a * a * d), ← mul_assoc 2 3 (a * d * d), h6m, e3a, e6d]
+      simp only [add_assoc]
     rw [hL, hR]
     have h0 := add_le_add (le_refl (3 * (a * a * a) + 6 * (a * a * d) + 3 * (a * d * d))) (zero_le (3 * (a * d * d) + 2 * (d * d * d)))
     rwa [add_zero] at h0
   | inr hca =>
     have hd := add_sub_cancel_of_le hca
     let d := a - c
-    -- a = c + d => (c+d)^3 + 2*c^3 = 3*c^3 + 3*c^2*d + 3*c*d^2 + d^3
-    -- 3*(c+d)*c^2 = 3*c^3 + 3*c^2*d
-    -- Difference = 3*c*d^2 + d^3 ≥ 0!
     rw [← hd]
     have hL : 3 * ((c + d) * c * c) = 3 * (c * c * c) + 3 * (c * c * d) := by
       rw [right_distrib, right_distrib, left_distrib]
@@ -1709,23 +1712,14 @@ theorem young3_poly (a c : NNReal) : 3 * (a * c * c) ≤ a * a * a + 2 * (c * c 
       rw [m1]
     have hR : (c + d) * (c + d) * (c + d) + 2 * (c * c * c) =
         (3 * (c * c * c) + 3 * (c * c * d)) + (3 * (c * d * d) + d * d * d) := by
-      have h3 : (3 : NNReal) = 1 + 1 + 1 := three_eq
-      have h2 : (2 : NNReal) = 1 + 1 := two_eq_one_add_one
-      have hcube : (c + d) * (c + d) * (c + d) =
-          c * c * c + (c * c * d + c * c * d + c * c * d) + (c * d * d + c * d * d + c * d * d) + d * d * d := by
-        rw [left_distrib (c + d) c d, right_distrib c d c, right_distrib c d d,
-          right_distrib (c * c + d * c) (c * d + d * d) (c + d),
-          left_distrib (c * c + d * c) c d, left_distrib (c * d + d * d) c d,
-          right_distrib (c * c) (d * c) c, right_distrib (c * c) (d * c) d,
-          right_distrib (c * d) (d * d) c, right_distrib (c * d) (d * d) d]
-        have m1 : d * c * c = c * c * d := by ac_rfl
-        have m2 : d * c * d = c * d * d := by ac_rfl
-        have m3 : c * d * c = c * c * d := by ac_rfl
-        have m4 : d * d * c = c * d * d := by ac_rfl
-        rw [m1, m2, m3, m4]; ac_rfl
-      rw [hcube, h3, h2]
-      simp only [right_distrib, one_mul]
-      ac_rfl
+      have h3 : (3 : NNReal) = 1 + 2 := ofNat_add 1 2
+      have e3c : 3 * (c * c * c) = c * c * c + 2 * (c * c * c) := by rw [h3, right_distrib, one_mul]
+      rw [hcube_gen c d, e3c]
+      simp only [add_assoc]
+      congr 1
+      rw [add_comm (d * d * d) (2 * (c * c * c)),
+          ← add_assoc (3 * (c * d * d)) (2 * (c * c * c)), add_comm (3 * (c * d * d)) (2 * (c * c * c)), add_assoc,
+          ← add_assoc (3 * (c * c * d)) (2 * (c * c * c)), add_comm (3 * (c * c * d)) (2 * (c * c * c)), add_assoc]
     rw [hL, hR]
     have h0 := add_le_add (le_refl (3 * (c * c * c) + 3 * (c * c * d))) (zero_le (3 * (c * d * d) + d * d * d))
     rwa [add_zero] at h0
@@ -9954,16 +9948,56 @@ theorem nInt_radSum_pow4_le (u : Nat → Real) (N : Nat) :
               conv => lhs; arg 2; rw [Real.left_distrib]
               ac_rfl
         _ = _ := by
-              rw [hA, hB, hC,
-                  show Real.ofNNReal 4 * ((S ω * S ω) * S ω * (a * r ω)) =
-                    ((S ω * S ω) * S ω * (a * r ω) + (S ω * S ω) * S ω * (a * r ω)) +
-                    ((S ω * S ω) * S ω * (a * r ω) + (S ω * S ω) * S ω * (a * r ω)) from (h4eq _).symm,
-                  show Real.ofNNReal 4 * (a * a * a) * (S ω * r ω) =
-                    ((a * a * a) * (S ω * r ω) + (a * a * a) * (S ω * r ω)) +
-                    ((a * a * a) * (S ω * r ω) + (a * a * a) * (S ω * r ω)) from by rw [Real.mul_assoc]; exact (h4eq _).symm,
-                  show Real.ofNNReal 6 * (a * a) * (S ω * S ω) = Real.ofNNReal 6 * ((a * a) * (S ω * S ω)) by ac_rfl,
-                  ← h6eq ((a * a) * (S ω * S ω))]
-              ac_rfl
+              have hA' : (S ω * S ω + a * a) * (S ω * S ω + a * a) =
+                  (S ω * S ω) * (S ω * S ω) + Real.ofNNReal 2 * ((a * a) * (S ω * S ω)) + (a * a) * (a * a) := by
+                rw [hA, h2eq]
+              have hB' : (S ω * S ω + a * a) * (S ω * (a * r ω) + S ω * (a * r ω)) =
+                  Real.ofNNReal 2 * ((S ω * S ω) * S ω * (a * r ω)) + Real.ofNNReal 2 * ((a * a * a) * (S ω * r ω)) := by
+                rw [hB, h2eq, h2eq]
+              have hC' : (S ω * (a * r ω) + S ω * (a * r ω)) * (S ω * (a * r ω) + S ω * (a * r ω)) =
+                  Real.ofNNReal 4 * ((a * a) * (S ω * S ω)) := by
+                rw [hC, h4eq]
+              have e4' : ∀ x : Real, Real.ofNNReal 2 * x + Real.ofNNReal 2 * x = Real.ofNNReal 4 * x := fun x => by
+                rw [← Real.right_distrib, ← Real.ofNNReal_add]; congr 1
+                show Real.ofNNReal (NNReal.ofNat 2 + NNReal.ofNat 2) = Real.ofNNReal (NNReal.ofNat 4)
+                rw [← NNReal.ofNat_add]
+              have e6' : ∀ x : Real, Real.ofNNReal 2 * x + Real.ofNNReal 4 * x = Real.ofNNReal 6 * x := fun x => by
+                rw [← Real.right_distrib, ← Real.ofNNReal_add]; congr 1
+                show Real.ofNNReal (NNReal.ofNat 2 + NNReal.ofNat 4) = Real.ofNNReal (NNReal.ofNat 6)
+                rw [← NNReal.ofNat_add]
+              rw [hA', hB', hC']
+              calc ((S ω * S ω) * (S ω * S ω) + Real.ofNNReal 2 * ((a * a) * (S ω * S ω)) + (a * a) * (a * a)) +
+                    (Real.ofNNReal 2 * ((S ω * S ω) * S ω * (a * r ω)) + Real.ofNNReal 2 * ((a * a * a) * (S ω * r ω))) +
+                    ((Real.ofNNReal 2 * ((S ω * S ω) * S ω * (a * r ω)) + Real.ofNNReal 2 * ((a * a * a) * (S ω * r ω))) +
+                      Real.ofNNReal 4 * ((a * a) * (S ω * S ω)))
+                  = (((S ω * S ω) * (S ω * S ω) +
+                      (Real.ofNNReal 2 * ((S ω * S ω) * S ω * (a * r ω)) + Real.ofNNReal 2 * ((S ω * S ω) * S ω * (a * r ω)))) +
+                    ((Real.ofNNReal 2 * ((a * a) * (S ω * S ω)) + Real.ofNNReal 4 * ((a * a) * (S ω * S ω))) +
+                      (Real.ofNNReal 2 * ((a * a * a) * (S ω * r ω)) + Real.ofNNReal 2 * ((a * a * a) * (S ω * r ω))))) +
+                    (a * a) * (a * a) := by
+                      have hrearr : ∀ P Q R U V W : Real,
+                          (P + Q + R) + (U + V) + ((U + V) + W) =
+                          ((P + (U + U)) + ((Q + W) + (V + V))) + R := fun P Q R U V W => by
+                        have hlc : ∀ p q r : Real, p + (q + r) = q + (p + r) := fun p q r => by rw [← Real.add_assoc, Real.add_comm p q, Real.add_assoc]
+                        simp only [Real.add_assoc]
+                        congr 1
+                        -- Q + (R + (U + (V + (U + (V + W))))) = U + (U + (Q + (W + (V + (V + R)))))
+                        rw [hlc R U, hlc R V, hlc R U, hlc R V, Real.add_comm R W]
+                        -- Q + (U + (V + (U + (V + (W + R)))))
+                        rw [hlc Q U]
+                        congr 1
+                        -- Q + (V + (U + (V + (W + R))))
+                        rw [hlc V U, hlc Q U]
+                        congr 1
+                        -- Q + (V + (V + (W + R)))
+                        congr 1
+                        -- V + (V + (W + R)) = W + (V + (V + R))
+                        rw [hlc V W, hlc V W]
+                      exact hrearr _ _ _ _ _ _
+                _ = (((S ω * S ω) * (S ω * S ω) + Real.ofNNReal 4 * ((S ω * S ω) * S ω * (a * r ω))) +
+                    (Real.ofNNReal 6 * (a * a) * (S ω * S ω) + Real.ofNNReal 4 * (a * a * a) * (S ω * r ω))) +
+                    (a * a) * (a * a) := by
+                      rw [e4', e4', e6', Real.mul_assoc (Real.ofNNReal 6), Real.mul_assoc (Real.ofNNReal 4)]
     -- Integrate both sides!
     have hodd1_0 : rInt (fun ω => Real.ofNNReal 4 * ((S ω * S ω) * S ω * (a * r ω))) = 0 :=
       hodd_zero hI_odd1 (fun ω => by rw [hS_fl ω, hr_fl ω, Real.mul_neg, Real.mul_neg, Real.mul_neg])

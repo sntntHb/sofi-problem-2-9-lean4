@@ -18,7 +18,7 @@ Standalone, first-principles **Lean 4 (`v4.36.0`, `Init`-only, zero external imp
 
 ## Repository Contents
 
-- `Problem2_9.lean` — Complete standalone Lean 4 (`v4.36.0`, `Init`-only, 15,909 lines) formalization from positive rationals and Dedekind nonnegative reals through `SofiProblem29.problem_2_9_disproved`; standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
+- `Problem2_9.lean` — Complete standalone Lean 4 (`v4.36.0`, `Init`-only, 15,943 lines) formalization from positive rationals and Dedekind nonnegative reals through `SofiProblem29.problem_2_9_disproved`; standard axioms only (`propext`, `Classical.choice`, `Quot.sound`).
 - `verify_all.py` — Portable stdlib-only Python verifier independently checking all 6 mathematical components.
 - `REPORT.md` — Full mathematical exposition, proof architecture, Lean 4 theorem map, and verification summary.
 

@@ -165,7 +165,7 @@ $$
 
 ### Standalone Lean 4 Formalization (`Problem2_9.lean`)
 - **Compiler:** Lean 4 (`v4.36.0`), `Init`-only (zero external imports, zero Mathlib dependencies).
-- **Length:** 15,909 lines, building everything from first principles:
+- **Length:** 15,943 lines, building everything from first principles:
   - Positive rationals `QPos`, Dedekind nonnegative reals `NNReal` (with `sqrt`, `cbrt`, `root4`, `pow43`, `pow34`, Hölder, Minkowski, Tonelli), signed reals `Real`, Banach & Hilbert spaces, $\sigma$-algebras, countably additive vector measures, bounded variation, isometric embeddings, $`R_{vbv}(X)`$, and $`\ell_4\{X\}`$.
   - `L43`, `not_hilbertian_L43`, `factorize_L43`.
   - Cantor space `Ω0`, Carathéodory outer measure `muStar`, layer-cake integral `nInt`, signed integral `rInt`, Rademacher/Walsh orthonormal system, Parseval's identity, Khintchine 4th moment bound, Grothendieck–Rademacher ternary tree representation.
