@@ -1,0 +1,16 @@
+{
+  "title": "Disproof of Problem 2.9 from Sofi (2012) on Ranges of Vector Measures",
+  "description": "Standalone, first-principles Lean 4 (v4.36.0, Init-only, zero external imports) formalization and Python verification of the negative resolution of Problem 2.9 from M. A. Sofi, On some open problems involving range of vector measures, Filomat 26:5, 2012, pp. 1037–1044 (p. 1041; FORM-21205).",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Takeyama, Keito"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "mathematics"
+  ]
+}
